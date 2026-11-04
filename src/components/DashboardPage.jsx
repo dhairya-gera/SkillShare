@@ -8,6 +8,7 @@ export default function DashboardPage({
   connections,
   savedPosts,
   onConnect,
+  onCancel,
   onSave,
 }) {
   const [filterCategory, setFilterCategory] = useState("All");
@@ -17,7 +18,7 @@ export default function DashboardPage({
     const categoryMatches =
       filterCategory === "All" || post.category === filterCategory;
 
-    const searchText = query.toLowerCase();
+    const searchText = query.trim().toLowerCase();
 
     const textMatches =
       post.text.toLowerCase().includes(searchText) ||
@@ -51,10 +52,12 @@ export default function DashboardPage({
       />
 
       <PostList
+        user={user}
         posts={visiblePosts}
         connections={connections}
         savedPosts={savedPosts}
         onConnect={onConnect}
+        onCancel={onCancel}
         onSave={onSave}
         placeholder="No posts match your search or filters."
       />

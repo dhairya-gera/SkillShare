@@ -1,5 +1,4 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import logoImg from "../skill-share-logo.png";
 import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar({
@@ -20,7 +19,7 @@ export default function Navbar({
     <header className="nav">
       <div className="nav-left">
         <Link to="/" className="logo-box">
-          <img src={logoImg} alt="Skill Share logo" className="nav-logo" />
+          <img src="/skill-share-logo.png" alt="Skill Share logo" className="nav-logo" />
         </Link>
 
         <nav className="nav-links">

@@ -17,6 +17,19 @@ export default function CreatePostModal({
     return null;
   }
 
+  function resetForm() {
+    setText("");
+    setCategory(categories[1]);
+    setType("Seeking Help");
+    setStatus("Flexible");
+    setError("");
+  }
+
+  function handleClose() {
+    resetForm();
+    onClose();
+  }
+
   function handleSubmit(event) {
     event.preventDefault();
 
@@ -37,14 +50,7 @@ export default function CreatePostModal({
     post.text = text.trim();
 
     onCreatePost(post);
-
-    setText("");
-    setCategory(categories[1]);
-    setType("Seeking Help");
-    setStatus("Flexible");
-    setError("");
-
-    onClose();
+    handleClose();
   }
 
   return (
@@ -53,7 +59,7 @@ export default function CreatePostModal({
         <div className="modal-top">
           <h3>Create a Request / Offer</h3>
 
-          <button className="close" onClick={onClose} aria-label="Close">
+          <button className="close" onClick={handleClose} aria-label="Close">
             ✕
           </button>
         </div>
@@ -114,7 +120,7 @@ export default function CreatePostModal({
           </div>
 
           <div className="actions">
-            <button type="button" className="btn-border" onClick={onClose}>
+            <button type="button" className="btn-border" onClick={handleClose}>
               Cancel
             </button>
 

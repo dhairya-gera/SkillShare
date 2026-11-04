@@ -4,7 +4,9 @@ export default function PostCard({
   post,
   isConnected,
   isSaved,
+  isOwner,
   onConnect,
+  onCancel,
   onToggleSave,
 }) {
   const isOffering = post.type === "Offering Help";
@@ -43,17 +45,27 @@ export default function PostCard({
       </div>
       <div className="card-bottom">
         <span className="category">Category: {post.category}</span>
-        <button
-          className={isConnected ? "btn-connect done" : "btn-connect"}
-          onClick={() => onConnect(post)}
-          disabled={isConnected}
-        >
-          {isConnected
-            ? "Requested"
-            : isOffering
-              ? "Take Help (-20 💰)"
-              : "Offer Help (+10 💰)"}
-        </button>
+        {!isOwner && (
+          <div className="card-actions">
+            <button
+              className={isConnected ? "btn-connect done" : "btn-connect"}
+              onClick={() => onConnect(post)}
+              disabled={isConnected}
+            >
+              {isConnected
+                ? "Requested"
+                : isOffering
+                  ? "Take Help (-20 💰)"
+                  : "Offer Help (+10 💰)"}
+            </button>
+
+            {isConnected && (
+              <button className="btn-red" onClick={() => onCancel(post)}>
+                Cancel
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

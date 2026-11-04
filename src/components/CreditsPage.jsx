@@ -8,7 +8,7 @@ import {
 
 const UPI_PATTERN = /^[a-zA-Z0-9._-]{2,64}@[a-zA-Z]{2,32}$/;
 
-export default function CreditsPage({ credits, onCashout }) {
+export default function CreditsPage({ credits, transactions, onCashout }) {
   const [amount, setAmount] = useState("");
   const [upi, setUpi] = useState("");
   const [amountError, setAmountError] = useState("");
@@ -26,7 +26,7 @@ export default function CreditsPage({ credits, onCashout }) {
   const canCashOut = credits >= MIN_CASHOUT;
 
   const quickAmounts = [MIN_CASHOUT, MIN_CASHOUT * 2].filter(
-    (value) => value <= credits,
+    (value) => value < credits,
   );
 
   function handleSubmit(event) {
@@ -113,116 +113,149 @@ export default function CreditsPage({ credits, onCashout }) {
         </div>
       </section>
 
-      <section className="panel" aria-labelledby="cashout-title">
-        <h2 id="cashout-title">Cash out</h2>
+      <div className="credit-layout">
+        <section className="panel" aria-labelledby="cashout-title">
+          <h2 id="cashout-title">Cash out</h2>
 
-        {receipt && (
-          <div className="receipt" role="status">
-            <strong>✅ Cash-out successful</strong>
-            <p>
-              {receipt.credits} credits → {formatRupees(receipt.rupees)} sent to
-              your UPI ID.
+          {receipt && (
+            <div className="receipt" role="status">
+              <strong>✅ Cash-out successful</strong>
+              <p>
+                {receipt.credits} credits → {formatRupees(receipt.rupees)} sent to
+                your UPI ID.
+              </p>
+              <small>Demo mode: no real money is transferred.</small>
+            </div>
+          )}
+
+          {!canCashOut && (
+            <p className="info-note">
+              You need at least {MIN_CASHOUT} credits to cash out. Offer help to
+              classmates to earn more (+10 credits each).
             </p>
-            <small>Demo mode: no real money is transferred.</small>
-          </div>
-        )}
+          )}
 
-        {!canCashOut && (
-          <p className="info-note">
-            You need at least {MIN_CASHOUT} credits to cash out. Offer help to
-            classmates to earn more (+10 credits each).
-          </p>
-        )}
+          <form onSubmit={handleSubmit} className="form" noValidate>
+            <div className="input-box">
+              <label htmlFor="amount">Credits to cash out</label>
 
-        <form onSubmit={handleSubmit} className="form" noValidate>
-          <div className="input-box">
-            <label htmlFor="amount">Credits to cash out</label>
+              <input
+                id="amount"
+                name="amount"
+                type="number"
+                inputMode="numeric"
+                min={MIN_CASHOUT}
+                max={credits}
+                step="1"
+                value={amount}
+                onChange={(event) => {
+                  setAmount(event.target.value);
+                  setAmountError("");
+                  setReceipt(null);
+                }}
+                placeholder={`Min. ${MIN_CASHOUT}`}
+                disabled={!canCashOut}
+              />
 
-            <input
-              id="amount"
-              name="amount"
-              type="number"
-              inputMode="numeric"
-              min={MIN_CASHOUT}
-              max={credits}
-              step="1"
-              value={amount}
-              onChange={(event) => {
-                setAmount(event.target.value);
-                setAmountError("");
-                setReceipt(null);
-              }}
-              placeholder={`Min. ${MIN_CASHOUT}`}
-              disabled={!canCashOut}
-            />
+              <div className="quick-amounts">
+                {quickAmounts.map((value) => (
+                  <button
+                    type="button"
+                    key={value}
+                    className="chip"
+                    onClick={() => selectAmount(value)}
+                  >
+                    {value}
+                  </button>
+                ))}
 
-            <div className="quick-amounts">
-              {quickAmounts.map((value) => (
-                <button
-                  type="button"
-                  key={value}
-                  className="chip"
-                  onClick={() => selectAmount(value)}
-                >
-                  {value}
-                </button>
-              ))}
+                {canCashOut && (
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={() => selectAmount(credits)}
+                  >
+                    Max ({credits})
+                  </button>
+                )}
+              </div>
 
-              {canCashOut && (
-                <button
-                  type="button"
-                  className="chip"
-                  onClick={() => selectAmount(credits)}
-                >
-                  Max ({credits})
-                </button>
+              {amountError && (
+                <p className="error" role="alert">
+                  {amountError}
+                </p>
               )}
             </div>
 
-            {amountError && (
-              <p className="error" role="alert">
-                {amountError}
-              </p>
-            )}
-          </div>
+            <div className="input-box">
+              <label htmlFor="upi">UPI ID</label>
 
-          <div className="input-box">
-            <label htmlFor="upi">UPI ID</label>
+              <input
+                id="upi"
+                name="upi"
+                autoComplete="off"
+                value={upi}
+                onChange={(event) => {
+                  setUpi(event.target.value);
+                  setUpiError("");
+                  setReceipt(null);
+                }}
+                placeholder="yourname@okaxis"
+                disabled={!canCashOut}
+              />
 
-            <input
-              id="upi"
-              name="upi"
-              autoComplete="off"
-              value={upi}
-              onChange={(event) => {
-                setUpi(event.target.value);
-                setUpiError("");
-                setReceipt(null);
-              }}
-              placeholder="yourname@okaxis"
-              disabled={!canCashOut}
-            />
+              {upiError && (
+                <p className="error" role="alert">
+                  {upiError}
+                </p>
+              )}
+            </div>
 
-            {upiError && (
-              <p className="error" role="alert">
-                {upiError}
-              </p>
-            )}
-          </div>
+            <p className="payout-line">
+              You will receive: <strong>{formatRupees(rupeePreview)}</strong>
+            </p>
 
-          <p className="payout-line">
-            You will receive: <strong>{formatRupees(rupeePreview)}</strong>
-          </p>
+            <button type="submit" className="btn" disabled={!canCashOut}>
+              Cash out
+            </button>
 
-          <button type="submit" className="btn" disabled={!canCashOut}>
-            Cash out
-          </button>
+            <small className="muted-note">
+              Demo project: cash-outs are simulated and no real payment is made.
+            </small>
+          </form>
+        </section>
 
-          <small className="muted-note">
-            Demo project: cash-outs are simulated and no real payment is made.
-          </small>
-        </form>
-      </section>
+        <section className="panel history-panel" aria-labelledby="history-title">
+          <h2 id="history-title">Credit history</h2>
+
+          {transactions.length === 0 ? (
+            <p className="empty">No credit activity yet.</p>
+          ) : (
+            <ul className="history-list">
+              {transactions.map((item) => (
+                <li key={item.id} className="history-item">
+                  <div>
+                    <strong>{item.note}</strong>
+                    <small>{new Date(item.date).toLocaleDateString("en-IN")}</small>
+                  </div>
+                  <span
+                    className={
+                        item.type === "earned" || item.type === "refunded"
+                        ? "history-amount plus"
+                        : "history-amount minus"
+                    }
+                  >
+                      {item.type === "earned" || item.type === "refunded"
+                        ? "+"
+                        : "-"}
+                    {item.credits}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

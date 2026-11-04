@@ -8,13 +8,17 @@ export function ProfileOverview({
   credits,
 }) {
   const count = posts.filter((post) => post.ownerEmail === user.email).length;
+  const connectionCount = posts.filter((post) =>
+    connections.includes(post.id),
+  ).length;
+  const savedCount = posts.filter((post) => savedPosts.includes(post.id)).length;
 
   return (
     <div className="overview">
       {[
         [count, "Posts created"],
-        [connections.length, "Connections made"],
-        [savedPosts.length, "Saved posts"],
+        [connectionCount, "Connections made"],
+        [savedCount, "Saved posts"],
         [credits, "Credits left"],
       ].map(([value, label]) => (
         <div className="overview-card" key={label}>

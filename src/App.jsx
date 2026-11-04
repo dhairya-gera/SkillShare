@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import "./App.css";
 import { initialPosts } from "./data/initialPosts";
 import {
@@ -19,6 +19,7 @@ import PostDetailPage from "./components/PostDetailPage";
 import HowItWorksPage from "./components/HowItWorksPage";
 import CreditsPage from "./components/CreditsPage";
 import NotFoundPage from "./components/NotFoundPage";
+import Footer from "./components/Footer";
 import {
   ProfileOverview,
   MyPosts,
@@ -40,7 +41,15 @@ function validatePost(values) {
 function readStorage(key, fallback) {
   try {
     const value = localStorage.getItem(key);
-    return value ? JSON.parse(value) : fallback;
+    if (!value) return fallback;
+
+    const parsed = JSON.parse(value);
+    const sameShape =
+      parsed !== null &&
+      typeof parsed === typeof fallback &&
+      Array.isArray(parsed) === Array.isArray(fallback);
+
+    return sameShape ? parsed : fallback;
   } catch (error) {
     console.error(`Unable to read "${key}" from localStorage.`, error);
     return fallback;
@@ -48,8 +57,8 @@ function readStorage(key, fallback) {
 }
 
 function readCredits(email) {
-  const saved = localStorage.getItem(`${email}_credits`);
-  return saved === null ? STARTING_CREDITS : Number(saved);
+  const saved = readStorage(`${email}_credits`, STARTING_CREDITS);
+  return Number.isFinite(saved) && saved >= 0 ? saved : STARTING_CREDITS;
 }
 
 function saveUserData(email, key, value) {
@@ -95,7 +104,7 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#0b1220" : "#00897b");
+      ?.setAttribute("content", theme === "dark" ? "#000000" : "#00897b");
   }, [theme]);
 
   function handleToggleTheme() {
@@ -201,6 +210,42 @@ export default function App() {
     );
   }
 
+  function handleCancelConnection(post) {
+    if (!connections.includes(post.id)) return;
+
+    const tookHelp = post.type === "Offering Help";
+
+    if (!tookHelp && credits < HELP_REWARD) {
+      alert("You can't cancel this because you already used the credits you earned from it.");
+      return;
+    }
+
+    if (!window.confirm("Cancel this request? Your credits will be adjusted.")) {
+      return;
+    }
+
+    const creditChange = tookHelp ? HELP_COST : -HELP_REWARD;
+    const newCredits = credits + creditChange;
+    const newConnections = connections.filter((id) => id !== post.id);
+
+    setCredits(newCredits);
+    setConnections(newConnections);
+    saveUserData(user.email, "credits", newCredits);
+    saveUserData(user.email, "connections", newConnections);
+    recordTransaction({
+      type: tookHelp ? "refunded" : "reversed",
+      credits: Math.abs(creditChange),
+      note: tookHelp
+        ? `Cancelled help from ${post.name}`
+        : `Cancelled offer to ${post.name}`,
+    });
+    alert(
+      tookHelp
+        ? `Request cancelled. ${HELP_COST} credits refunded.`
+        : `Offer cancelled. ${HELP_REWARD} credits removed.`,
+    );
+  }
+
   function handleCashout(amount, upiId) {
     if (!Number.isInteger(amount) || amount < MIN_CASHOUT || amount > credits) {
       return { ok: false, error: "Invalid cash-out amount." };
@@ -260,6 +305,7 @@ export default function App() {
     theme,
     onToggleTheme: handleToggleTheme,
     onConnect: handleConnect,
+    onCancel: handleCancelConnection,
     onSave: handleSave,
     onDelete: handleDeletePost,
     onCreatePost: handleCreatePost,
@@ -270,9 +316,29 @@ export default function App() {
 
   return (
     <Routes>
+      {!user && (
+        <Route
+          path="/how-it-works"
+          element={
+            <div className="app dash">
+              <main className="main">
+                <HowItWorksPage user={user} />
+              </main>
+              <Footer />
+            </div>
+          }
+        />
+      )}
+
       <Route
         path="/login"
-        element={<LoginPage onLogin={handleLogin} onSignup={handleSignup} />}
+        element={
+          user ? (
+            <Navigate to="/" replace />
+          ) : (
+            <LoginPage onLogin={handleLogin} onSignup={handleSignup} />
+          )
+        }
       />
 
       <Route element={<ProtectedRoute isLoggedIn={Boolean(user)} />}>

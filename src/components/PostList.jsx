@@ -1,10 +1,12 @@
 import PostCard from "./PostCard";
 
 export default function PostList({
+  user,
   posts,
   connections,
   savedPosts,
   onConnect,
+  onCancel,
   onSave,
   placeholder = "No posts to show.",
 }) {
@@ -18,7 +20,9 @@ export default function PostList({
           post={post}
           isConnected={connections.includes(post.id)}
           isSaved={savedPosts.includes(post.id)}
+          isOwner={post.ownerEmail === user.email}
           onConnect={onConnect}
+          onCancel={onCancel}
           onToggleSave={onSave}
         />
       ))}

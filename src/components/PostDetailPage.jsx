@@ -83,13 +83,21 @@ export default function PostDetailPage(props) {
         <p className="category">Category: {post.category}</p>
 
         <div className="detail-actions">
-          <button
-            className="btn-connect"
-            onClick={() => props.onConnect(post)}
-            disabled={isConnected}
-          >
-            {isConnected ? "Requested" : "Connect"}
-          </button>
+          {!isOwner && (
+            <button
+              className="btn-connect"
+              onClick={() => props.onConnect(post)}
+              disabled={isConnected}
+            >
+              {isConnected ? "Requested" : "Connect"}
+            </button>
+          )}
+
+          {isConnected && (
+            <button className="btn-red" onClick={() => props.onCancel(post)}>
+              Cancel request
+            </button>
+          )}
 
           <button className="btn-border" onClick={() => props.onSave(post.id)}>
             <StarIcon filled={isSaved} /> {isSaved ? "Saved" : "Save"}

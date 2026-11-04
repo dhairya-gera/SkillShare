@@ -1,9 +1,38 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import logoImg from "../skill-share-logo.png";
 import Footer from "./Footer";
 
 const emptySignup = { name: "", email: "", password: "", confirm: "" };
+
+const EMAIL_PATTERN = /^[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*@mail\.edu\.in$/;
+const NAME_PATTERN = /^[A-Za-z][A-Za-z .'-]{2,39}$/;
+const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).{6,}$/;
+
+function EyeIcon({ visible }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      {visible ? (
+        <>
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      ) : (
+        <>
+          <path d="m3 3 18 18" />
+          <path d="M10.6 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a18.7 18.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8.2 2 12 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.8-.8" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 function validateLogin(values) {
   const errors = {};
@@ -11,8 +40,8 @@ function validateLogin(values) {
 
   if (!email) {
     errors.email = "Email is required.";
-  } else if (!email.endsWith("@mail.edu.in")) {
-    errors.email = "Please use your @mail.edu.in college email.";
+  } else if (!EMAIL_PATTERN.test(email)) {
+    errors.email = "Use a valid college email like name@mail.edu.in.";
   }
 
   if (!values.password) {
@@ -30,8 +59,12 @@ function validateSignup(values) {
 
   if (!name) {
     errors.name = "Full name is required.";
-  } else if (name.length < 3) {
-    errors.name = "Full name is too short.";
+  } else if (!NAME_PATTERN.test(name)) {
+    errors.name = "Use 3-40 letters only (spaces, . ' - allowed).";
+  }
+
+  if (values.password && !errors.password && !PASSWORD_PATTERN.test(values.password)) {
+    errors.password = "Password needs at least one letter and one number.";
   }
 
   if (values.confirm !== values.password) {
@@ -46,6 +79,13 @@ export default function LoginPage({ onLogin, onSignup }) {
   const [isLogin, setIsLogin] = useState(true);
   const [values, setValues] = useState(emptySignup);
   const [errors, setErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  function switchTab(showLogin) {
+    setIsLogin(showLogin);
+    setErrors({});
+  }
 
   function handleChange(event) {
     setValues({ ...values, [event.target.name]: event.target.value });
@@ -90,18 +130,18 @@ export default function LoginPage({ onLogin, onSignup }) {
     <div className="app login-page">
       <div className="login-content">
         <div className="box">
-          <img src={logoImg} alt="Skill Share logo" className="big-logo" />
+          <img src="/skill-share-logo.png" alt="Skill Share logo" className="big-logo" />
           <p className="subtext">Connect, Learn, and Grow together.</p>
           <div className="tabs">
             <button
               className={`tab ${isLogin ? "active" : ""}`}
-              onClick={() => setIsLogin(true)}
+              onClick={() => switchTab(true)}
             >
               Log In
             </button>
             <button
               className={`tab ${!isLogin ? "active" : ""}`}
-              onClick={() => setIsLogin(false)}
+              onClick={() => switchTab(false)}
             >
               Sign Up
             </button>
@@ -110,8 +150,9 @@ export default function LoginPage({ onLogin, onSignup }) {
           <form onSubmit={handleSubmit} className="form" noValidate>
             {!isLogin && (
               <div className="input-box">
-                <label>Full Name</label>
+                <label htmlFor="name">Full Name</label>
                 <input
+                  id="name"
                   name="name"
                   value={values.name}
                   onChange={handleChange}
@@ -121,8 +162,9 @@ export default function LoginPage({ onLogin, onSignup }) {
               </div>
             )}
             <div className="input-box">
-              <label>College Email</label>
+              <label htmlFor="email">College Email</label>
               <input
+                id="email"
                 name="email"
                 type="email"
                 value={values.email}
@@ -132,26 +174,60 @@ export default function LoginPage({ onLogin, onSignup }) {
               {errors.email && <p className="error">{errors.email}</p>}
             </div>
             <div className="input-box">
-              <label>Password</label>
-              <input
-                name="password"
-                type="password"
-                value={values.password}
-                onChange={handleChange}
-                placeholder="Min. 6 characters"
-              />
+              <label htmlFor="password">Password</label>
+              <div className="password-input">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  value={values.password}
+                  onChange={handleChange}
+                  placeholder="Min. 6 characters"
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  title={showPassword ? "Hide password" : "Show password"}
+                >
+                  <EyeIcon visible={showPassword} />
+                </button>
+              </div>
               {errors.password && <p className="error">{errors.password}</p>}
             </div>
             {!isLogin && (
               <div className="input-box">
-                <label>Confirm Password</label>
-                <input
-                  name="confirm"
-                  type="password"
-                  value={values.confirm}
-                  onChange={handleChange}
-                  placeholder="Enter your password again"
-                />
+                <label htmlFor="confirm">Confirm Password</label>
+                <div className="password-input">
+                  <input
+                    id="confirm"
+                    name="confirm"
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={values.confirm}
+                    onChange={handleChange}
+                    placeholder="Enter your password again"
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() =>
+                      setShowConfirmPassword((visible) => !visible)
+                    }
+                    aria-label={
+                      showConfirmPassword
+                        ? "Hide confirmed password"
+                        : "Show confirmed password"
+                    }
+                    title={
+                      showConfirmPassword
+                        ? "Hide confirmed password"
+                        : "Show confirmed password"
+                    }
+                  >
+                    <EyeIcon visible={showConfirmPassword} />
+                  </button>
+                </div>
                 {errors.confirm && <p className="error">{errors.confirm}</p>}
               </div>
             )}

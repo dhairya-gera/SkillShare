@@ -15,6 +15,14 @@ export default function DashboardPage() {
   );
   const [query, setQuery] = useState("");
 
+  const [urgentOnly, setUrgentOnly] = useState(false);
+
+  function clearFilters() {
+    setQuery("");
+    setFilterCategory("All");
+    setUrgentOnly(false);
+  }
+
   const searchText = query.trim().toLowerCase();
 
   const visiblePosts = useMemo(
@@ -25,9 +33,10 @@ export default function DashboardPage() {
         const textMatches =
           post.text.toLowerCase().includes(searchText) ||
           post.name.toLowerCase().includes(searchText);
-        return categoryMatches && textMatches;
+        const urgencyMatches = !urgentOnly || post.status === "Urgent";
+        return categoryMatches && textMatches && urgencyMatches;
       }),
-    [posts, filterCategory, searchText],
+    [posts, filterCategory, searchText, urgentOnly],
   );
 
   return (
@@ -55,6 +64,23 @@ export default function DashboardPage() {
         filterCategory={filterCategory}
         setFilterCategory={setFilterCategory}
       />
+
+      <div className="post-filter-summary">
+        <label>
+          <input
+            type="checkbox"
+            checked={urgentOnly}
+            onChange={(event) => setUrgentOnly(event.target.checked)}
+          />
+          Show urgent posts only
+        </label>
+        <span role="status">
+          Showing {visiblePosts.length} of {posts.length} {posts.length === 1 ? "post" : "posts"}
+        </span>
+        <button type="button" className="btn-border" onClick={clearFilters}>
+          Clear filters
+        </button>
+      </div>
 
       <PostList
         posts={visiblePosts}

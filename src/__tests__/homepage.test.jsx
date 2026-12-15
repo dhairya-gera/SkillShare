@@ -19,7 +19,7 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
-it("shows your new post alongside other users' posts on the homepage", async () => {
+function renderHomepage(extraPosts = []) {
   const user = {
     id: "aman",
     name: "Aman",
@@ -42,7 +42,7 @@ it("shows your new post alongside other users' posts on the homepage", async () 
   localStorage.setItem("theme", "light");
   localStorage.setItem(
     "skillshare-campus",
-    JSON.stringify({ users: [user], posts: [classmatePost] }),
+    JSON.stringify({ users: [user], posts: [classmatePost, ...extraPosts] }),
   );
   sessionStorage.setItem("skillshare-session", user.email);
 
@@ -60,6 +60,11 @@ it("shows your new post alongside other users' posts on the homepage", async () 
     </MemoryRouter>,
   );
 
+  return classmatePost;
+}
+
+it("shows your new post alongside other users' posts on the homepage", async () => {
+  const classmatePost = renderHomepage();
   expect(screen.getByText(classmatePost.text)).toBeDefined();
 
   const description = "I need help with React forms.";
@@ -74,4 +79,36 @@ it("shows your new post alongside other users' posts on the homepage", async () 
     within(ownPost).queryByRole("button", { name: /take help|offer help/i }),
   ).toBeNull();
   expect(screen.getByRole("button", { name: /take help/i })).toBeDefined();
+});
+
+it("filters urgent posts and clears urgency, category and search together", () => {
+  const urgent = {
+    id: "urgent-post",
+    ownerId: "priya",
+    name: "Priya",
+    branch: "BTech CSE",
+    text: "Need help with guitar chords.",
+    category: "Music & Arts",
+    type: "Seeking Help",
+    status: "Urgent",
+    participants: [],
+  };
+  const flexible = renderHomepage([urgent]);
+  const checkbox = screen.getByLabelText("Show urgent posts only");
+  fireEvent.click(checkbox);
+  expect(screen.getByText(urgent.text)).toBeDefined();
+  expect(screen.queryByText(flexible.text)).toBeNull();
+  expect(screen.getByText("Showing 1 of 2 posts")).toBeDefined();
+
+  const search = screen.getByRole("searchbox");
+  fireEvent.change(search, { target: { value: "guitar" } });
+  fireEvent.click(screen.getByRole("button", { name: "Programming / DSA" }));
+  expect(screen.getByText("Showing 0 of 2 posts")).toBeDefined();
+
+  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(checkbox.checked).toBe(false);
+  expect(search.value).toBe("");
+  expect(screen.getByText("Showing 2 of 2 posts")).toBeDefined();
+  expect(screen.getByText(flexible.text)).toBeDefined();
+  expect(screen.getByText(urgent.text)).toBeDefined();
 });

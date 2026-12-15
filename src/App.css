@@ -1484,3 +1484,32 @@ button:disabled {
     padding-inline: 7px;
   }
 }
+
+.post-filter-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 16px 0;
+  font-size: 0.9rem;
+}
+
+.post-filter-summary label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.post-filter-summary input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.post-filter-summary span {
+  color: var(--muted);
+  margin-right: auto;
+}

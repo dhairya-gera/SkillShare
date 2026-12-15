@@ -1,5 +1,8 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import NotFoundContent from "./NotFoundContent";
+import { useAuth } from "../context/AuthContext";
+import { useCampus } from "../context/CampusContext";
+import PostResponses from "./PostResponses";
 
 function BackIcon() {
   return (
@@ -40,11 +43,21 @@ function ArrowIcon() {
   );
 }
 
-export default function PostDetailPage(props) {
+export default function PostDetailPage() {
+  const { user } = useAuth();
+  const {
+    posts,
+    connections,
+    savedPosts,
+    onConnect,
+    onCancel,
+    handleSave,
+    handleDeletePost,
+  } = useCampus();
   const { postId } = useParams();
   const navigate = useNavigate();
 
-  const post = props.posts.find((item) => String(item.id) === postId);
+  const post = posts.find((item) => String(item.id) === postId);
 
   if (!post) {
     return (
@@ -53,9 +66,9 @@ export default function PostDetailPage(props) {
   }
 
   const isOffering = post.type === "Offering Help";
-  const isOwner = post.ownerEmail === props.user.email;
-  const isConnected = props.connections.includes(post.id);
-  const isSaved = props.savedPosts.includes(post.id);
+  const isOwner = post.ownerId === user.id;
+  const isConnected = connections.includes(post.id);
+  const isSaved = savedPosts.includes(post.id);
 
   return (
     <article className="detail">
@@ -82,33 +95,41 @@ export default function PostDetailPage(props) {
         <p className="detail-text">{post.text}</p>
         <p className="category">Category: {post.category}</p>
 
+        {isOwner && <PostResponses post={post} />}
+
         <div className="detail-actions">
           {!isOwner && (
             <button
               className="btn-connect"
-              onClick={() => props.onConnect(post)}
+              onClick={() => onConnect(post)}
               disabled={isConnected}
             >
-              {isConnected ? "Requested" : "Connect"}
+              {isConnected
+                ? isOffering
+                  ? "Accepted"
+                  : "Help offered"
+                : isOffering
+                  ? "Take Help"
+                  : "Offer Help"}
             </button>
           )}
 
           {isConnected && (
-            <button className="btn-red" onClick={() => props.onCancel(post)}>
+            <button className="btn-red" onClick={() => onCancel(post)}>
               Cancel request
             </button>
           )}
 
-          <button className="btn-border" onClick={() => props.onSave(post.id)}>
+          <button className="btn-border" onClick={() => handleSave(post.id)}>
             <StarIcon filled={isSaved} /> {isSaved ? "Saved" : "Save"}
           </button>
 
           {isOwner && (
             <button
               className="btn-red"
-              onClick={() => {
-                props.onDelete(post.id);
-                navigate("/");
+              onClick={async () => {
+                const result = await handleDeletePost(post.id);
+                if (result.ok) navigate("/profile/my-posts");
               }}
             >
               Delete post

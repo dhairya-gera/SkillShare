@@ -14,6 +14,7 @@ export default function FilterBar({ filterCategory, setFilterCategory }) {
           <button
             key={category}
             className={buttonClass}
+            aria-pressed={filterCategory === category}
             onClick={() => setFilterCategory(category)}
           >
             {category}

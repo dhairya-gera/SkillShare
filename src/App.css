@@ -10,8 +10,8 @@
   --text: #0f172a;
   --muted: #64748b;
   --border: #e2e8f0;
-  --white: #ffffff; 
-  --surface: #ffffff; 
+  --white: #ffffff;
+  --surface: #ffffff;
   --surface-2: #f1f5f9;
   --page: #f8fafc;
   --background: linear-gradient(135deg, #e0f2f1, #ffffff);
@@ -97,7 +97,6 @@ button:disabled {
   color: var(--text);
 }
 
-
 .login-page {
   position: relative;
   display: flex;
@@ -163,7 +162,6 @@ button:disabled {
   color: var(--primary-text);
   border-bottom: 2px solid var(--primary);
 }
-
 
 .form {
   display: flex;
@@ -246,7 +244,6 @@ button:disabled {
   color: var(--error);
   font-size: 0.8rem;
 }
-
 
 .btn,
 .btn-border,
@@ -397,7 +394,6 @@ button:disabled {
   font-weight: 600;
 }
 
-
 .main {
   flex: 1;
   width: 100%;
@@ -460,7 +456,6 @@ button:disabled {
   color: var(--muted);
   text-align: center;
 }
-
 
 .card,
 .detail-card,
@@ -644,7 +639,6 @@ button:disabled {
   text-decoration: underline;
 }
 
-
 .overlay {
   position: fixed;
   inset: 0;
@@ -703,7 +697,6 @@ button:disabled {
   margin-top: 10px;
 }
 
-
 .detail {
   display: flex;
   flex-direction: column;
@@ -735,7 +728,6 @@ button:disabled {
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-
 
 .profile-head {
   display: flex;
@@ -830,7 +822,6 @@ button:disabled {
   text-decoration: none;
 }
 
-
 .credit-summary {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
@@ -920,7 +911,6 @@ button:disabled {
   background: var(--success-bg);
   border-radius: 8px;
 }
-
 
 .hiw {
   display: flex;
@@ -1133,7 +1123,6 @@ button:disabled {
   background: #e0f2f1;
 }
 
-
 .footer {
   display: flex;
   align-items: center;
@@ -1175,9 +1164,6 @@ button:disabled {
   white-space: nowrap;
 }
 
-
-
-
 @media (max-width: 1100px) {
   .main {
     padding: 28px 24px;
@@ -1186,7 +1172,6 @@ button:disabled {
   .theme-label {
     display: none;
   }
-
 }
 
 @media (max-width: 900px) {
@@ -1197,7 +1182,6 @@ button:disabled {
   .balance-card {
     grid-column: 1 / -1;
   }
-
 }
 
 @media (max-width: 720px) {
@@ -1248,9 +1232,7 @@ button:disabled {
   .hiw-hero {
     padding: 32px 18px;
   }
-
 }
-
 
 @media (max-width: 480px) {
   .box {
@@ -1315,7 +1297,6 @@ button:disabled {
     padding: 16px;
   }
 }
-
 
 @media (min-width: 1600px) {
   .main {
@@ -1405,4 +1386,101 @@ button:disabled {
 
 .card-actions .btn-connect {
   flex: 1;
+}
+.post-responses {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.post-responses strong {
+  color: var(--text);
+}
+
+.toast-region {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  max-width: min(360px, calc(100% - 32px));
+  z-index: 20;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 4px 18px var(--shadow);
+  overflow-wrap: anywhere;
+}
+
+.toast-success {
+  border-inline-start: 4px solid var(--success-text);
+}
+
+.toast-error {
+  border-inline-start: 4px solid var(--error);
+}
+
+.confirm-dialog {
+  margin: auto;
+  width: min(420px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.confirm-dialog p {
+  margin-block: 10px 20px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.login-theme {
+  position: absolute;
+  inset: 12px 20px auto auto;
+}
+
+@media (max-width: 900px) {
+  .nav {
+    flex-wrap: wrap;
+    padding-inline: 24px;
+  }
+
+  .nav-left,
+  .nav-links,
+  .nav-btns {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav {
+    padding-inline: 16px;
+  }
+
+  .nav-left {
+    gap: 12px;
+  }
+
+  .nav-link {
+    padding-inline: 7px;
+  }
 }

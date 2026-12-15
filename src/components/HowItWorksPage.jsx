@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { categories } from "../data/categories";
 
 import {
@@ -113,7 +114,8 @@ function CashIcon() {
   );
 }
 
-export default function HowItWorksPage({ user }) {
+export default function HowItWorksPage() {
+  const { user } = useAuth();
   const steps = [
     {
       icon: <LockIcon />,

@@ -4,25 +4,12 @@ import Navbar from "./Navbar";
 import CreatePostModal from "./CreatePost";
 import Footer from "./Footer";
 
-export default function Layout({
-  credits,
-  theme,
-  onToggleTheme,
-  onLogout,
-  onCreatePost,
-  validatePost,
-}) {
+export default function Layout() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
     <div className="app dash">
-      <Navbar
-        credits={credits}
-        theme={theme}
-        onToggleTheme={onToggleTheme}
-        onOpenModal={() => setIsModalOpen(true)}
-        onLogout={onLogout}
-      />
+      <Navbar onOpenModal={() => setIsModalOpen(true)} />
       <main className="main">
         <Outlet />
       </main>
@@ -30,8 +17,6 @@ export default function Layout({
       <CreatePostModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onCreatePost={onCreatePost}
-        validatePost={validatePost}
       />
     </div>
   );

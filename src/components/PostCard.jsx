@@ -1,14 +1,19 @@
+import { memo } from "react";
 import { Link } from "react-router-dom";
+import { HELP_COST, HELP_REWARD } from "../data/credits";
+import PostResponses from "./PostResponses";
+import { useAuth } from "../context/AuthContext";
 
-export default function PostCard({
+function PostCard({
   post,
   isConnected,
   isSaved,
-  isOwner,
   onConnect,
   onCancel,
   onToggleSave,
 }) {
+  const { user } = useAuth();
+  const isOwner = post.ownerId === user?.id;
   const isOffering = post.type === "Offering Help";
 
   return (
@@ -22,7 +27,12 @@ export default function PostCard({
           </div>
         </div>
         <div className="card-top-right">
-          <button className="save-btn" onClick={() => onToggleSave(post.id)}>
+          <button
+            className="save-btn"
+            aria-label={isSaved ? "Remove saved post" : "Save post"}
+            aria-pressed={isSaved}
+            onClick={() => onToggleSave(post.id)}
+          >
             {isSaved ? "★" : "☆"}
           </button>
           <span
@@ -39,6 +49,7 @@ export default function PostCard({
           {post.type}
         </span>
         <p className="text">{post.text}</p>
+        {isOwner && <PostResponses post={post} />}
         <Link to={`/posts/${post.id}`} className="details-link">
           View details →
         </Link>
@@ -53,10 +64,12 @@ export default function PostCard({
               disabled={isConnected}
             >
               {isConnected
-                ? "Requested"
+                ? isOffering
+                  ? "Accepted"
+                  : "Help offered"
                 : isOffering
-                  ? "Take Help (-20 💰)"
-                  : "Offer Help (+10 💰)"}
+                  ? `Take Help (-${HELP_COST} 💰)`
+                  : `Offer Help (+${HELP_REWARD} 💰)`}
             </button>
 
             {isConnected && (
@@ -70,3 +83,5 @@ export default function PostCard({
     </div>
   );
 }
+
+export default memo(PostCard);

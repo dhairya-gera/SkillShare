@@ -1,33 +1,34 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 import FilterBar from "./FilterBar";
 import PostList from "./PostList";
 
-export default function DashboardPage({
-  user,
-  posts,
-  connections,
-  savedPosts,
-  onConnect,
-  onCancel,
-  onSave,
-}) {
-  const [filterCategory, setFilterCategory] = useState("All");
+import { useAuth } from "../context/AuthContext";
+import { useCampus } from "../context/CampusContext";
+
+export default function DashboardPage() {
+  const { user } = useAuth();
+  const { posts } = useCampus();
+  const [filterCategory, setFilterCategory] = useLocalStorage(
+    "skillshare-category",
+    "All",
+  );
   const [query, setQuery] = useState("");
 
-  function filterPosts(post) {
-    const categoryMatches =
-      filterCategory === "All" || post.category === filterCategory;
+  const searchText = query.trim().toLowerCase();
 
-    const searchText = query.trim().toLowerCase();
-
-    const textMatches =
-      post.text.toLowerCase().includes(searchText) ||
-      post.name.toLowerCase().includes(searchText);
-
-    return categoryMatches && textMatches;
-  }
-
-  const visiblePosts = posts.filter(filterPosts);
+  const visiblePosts = useMemo(
+    () =>
+      posts.filter((post) => {
+        const categoryMatches =
+          filterCategory === "All" || post.category === filterCategory;
+        const textMatches =
+          post.text.toLowerCase().includes(searchText) ||
+          post.name.toLowerCase().includes(searchText);
+        return categoryMatches && textMatches;
+      }),
+    [posts, filterCategory, searchText],
+  );
 
   return (
     <>
@@ -37,7 +38,11 @@ export default function DashboardPage({
       </section>
 
       <section className="toolbar">
+        <label className="visually-hidden" htmlFor="post-search">
+          Search posts or names
+        </label>
         <input
+          id="post-search"
           className="search"
           type="search"
           placeholder="Search posts or names..."
@@ -52,14 +57,12 @@ export default function DashboardPage({
       />
 
       <PostList
-        user={user}
         posts={visiblePosts}
-        connections={connections}
-        savedPosts={savedPosts}
-        onConnect={onConnect}
-        onCancel={onCancel}
-        onSave={onSave}
-        placeholder="No posts match your search or filters."
+        placeholder={
+          posts.length
+            ? "No posts match your search or filters."
+            : "No campus posts yet."
+        }
       />
     </>
   );

@@ -1,15 +1,10 @@
 import PostCard from "./PostCard";
 
-export default function PostList({
-  user,
-  posts,
-  connections,
-  savedPosts,
-  onConnect,
-  onCancel,
-  onSave,
-  placeholder = "No posts to show.",
-}) {
+import { useCampus } from "../context/CampusContext";
+
+export default function PostList({ posts, placeholder = "No posts to show." }) {
+  const { connections, savedPosts, onConnect, onCancel, handleSave } =
+    useCampus();
   if (posts.length === 0) return <p className="empty">{placeholder}</p>;
 
   return (
@@ -20,10 +15,9 @@ export default function PostList({
           post={post}
           isConnected={connections.includes(post.id)}
           isSaved={savedPosts.includes(post.id)}
-          isOwner={post.ownerEmail === user.email}
           onConnect={onConnect}
           onCancel={onCancel}
-          onToggleSave={onSave}
+          onToggleSave={handleSave}
         />
       ))}
     </section>

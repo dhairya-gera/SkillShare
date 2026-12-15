@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Footer from "./Footer";
+import ThemeToggle from "./ThemeToggle";
+import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
+import { validateLogin, validateSignup } from "../utils/validation";
 
 const emptySignup = { name: "", email: "", password: "", confirm: "" };
-
-const EMAIL_PATTERN = /^[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*@mail\.edu\.in$/;
-const NAME_PATTERN = /^[A-Za-z][A-Za-z .'-]{2,39}$/;
-const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).{6,}$/;
 
 function EyeIcon({ visible }) {
   return (
@@ -34,51 +34,19 @@ function EyeIcon({ visible }) {
   );
 }
 
-function validateLogin(values) {
-  const errors = {};
-  const email = values.email.trim().toLowerCase();
-
-  if (!email) {
-    errors.email = "Email is required.";
-  } else if (!EMAIL_PATTERN.test(email)) {
-    errors.email = "Use a valid college email like name@mail.edu.in.";
-  }
-
-  if (!values.password) {
-    errors.password = "Password is required.";
-  } else if (values.password.length < 6) {
-    errors.password = "Password must be at least 6 characters.";
-  }
-
-  return errors;
-}
-
-function validateSignup(values) {
-  const errors = validateLogin(values);
-  const name = values.name.trim();
-
-  if (!name) {
-    errors.name = "Full name is required.";
-  } else if (!NAME_PATTERN.test(name)) {
-    errors.name = "Use 3-40 letters only (spaces, . ' - allowed).";
-  }
-
-  if (values.password && !errors.password && !PASSWORD_PATTERN.test(values.password)) {
-    errors.password = "Password needs at least one letter and one number.";
-  }
-
-  if (values.confirm !== values.password) {
-    errors.confirm = "Passwords do not match.";
-  }
-
-  return errors;
-}
-
-export default function LoginPage({ onLogin, onSignup }) {
+export default function LoginPage() {
+  const { handleLogin, handleSignup } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
+  const emailInput = useRef(null);
+
+  useEffect(() => {
+    emailInput.current?.focus();
+  }, []);
   const [isLogin, setIsLogin] = useState(true);
   const [values, setValues] = useState(emptySignup);
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -91,7 +59,7 @@ export default function LoginPage({ onLogin, onSignup }) {
     setValues({ ...values, [event.target.name]: event.target.value });
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const nextErrors = isLogin ? validateLogin(values) : validateSignup(values);
@@ -102,23 +70,25 @@ export default function LoginPage({ onLogin, onSignup }) {
     }
 
     if (!isLogin) {
-      const result = onSignup(
+      setIsSubmitting(true);
+      const result = await handleSignup(
         values.name.trim(),
         values.email.trim().toLowerCase(),
         values.password,
       );
+      setIsSubmitting(false);
       if (!result.ok) {
         setErrors({ form: result.error });
         return;
       }
-      alert("Account created successfully! Please log in.");
+      showToast("Account created successfully! Please log in.");
       setIsLogin(true);
       setValues({ ...emptySignup, email: values.email });
       return;
     }
 
     const email = values.email.trim().toLowerCase();
-    const result = onLogin(email, values.password);
+    const result = handleLogin(email, values.password);
     if (!result.ok) {
       setErrors({ form: result.error });
       return;
@@ -128,9 +98,16 @@ export default function LoginPage({ onLogin, onSignup }) {
 
   return (
     <div className="app login-page">
+      <div className="login-theme">
+        <ThemeToggle />
+      </div>
       <div className="login-content">
         <div className="box">
-          <img src="/skill-share-logo.png" alt="Skill Share logo" className="big-logo" />
+          <img
+            src="/skill-share-logo.png"
+            alt="Skill Share logo"
+            className="big-logo"
+          />
           <p className="subtext">Connect, Learn, and Grow together.</p>
           <div className="tabs">
             <button
@@ -165,6 +142,8 @@ export default function LoginPage({ onLogin, onSignup }) {
               <label htmlFor="email">College Email</label>
               <input
                 id="email"
+                ref={emailInput}
+                autoComplete="username"
                 name="email"
                 type="email"
                 value={values.email}
@@ -178,6 +157,7 @@ export default function LoginPage({ onLogin, onSignup }) {
               <div className="password-input">
                 <input
                   id="password"
+                  autoComplete={isLogin ? "current-password" : "new-password"}
                   name="password"
                   type={showPassword ? "text" : "password"}
                   value={values.password}
@@ -202,6 +182,7 @@ export default function LoginPage({ onLogin, onSignup }) {
                 <div className="password-input">
                   <input
                     id="confirm"
+                    autoComplete="new-password"
                     name="confirm"
                     type={showConfirmPassword ? "text" : "password"}
                     value={values.confirm}
@@ -231,7 +212,7 @@ export default function LoginPage({ onLogin, onSignup }) {
                 {errors.confirm && <p className="error">{errors.confirm}</p>}
               </div>
             )}
-            <button type="submit" className="btn">
+            <button type="submit" className="btn" disabled={isSubmitting}>
               {isLogin ? "Access Dashboard" : "Create Account"}
             </button>
           </form>

@@ -1,17 +1,17 @@
+import { useAuth } from "../context/AuthContext";
+import { useCampus } from "../context/CampusContext";
 import PostList from "./PostList";
 
-export function ProfileOverview({
-  user,
-  posts,
-  connections,
-  savedPosts,
-  credits,
-}) {
-  const count = posts.filter((post) => post.ownerEmail === user.email).length;
+export function ProfileOverview() {
+  const { user } = useAuth();
+  const { posts, connections, savedPosts, credits } = useCampus();
+  const count = posts.filter((post) => post.ownerId === user.id).length;
   const connectionCount = posts.filter((post) =>
     connections.includes(post.id),
   ).length;
-  const savedCount = posts.filter((post) => savedPosts.includes(post.id)).length;
+  const savedCount = posts.filter((post) =>
+    savedPosts.includes(post.id),
+  ).length;
 
   return (
     <div className="overview">
@@ -30,31 +30,32 @@ export function ProfileOverview({
   );
 }
 
-export function MyPosts(data) {
+export function MyPosts() {
+  const { user } = useAuth();
+  const { posts } = useCampus();
   return (
     <PostList
-      {...data}
-      posts={data.posts.filter((post) => post.ownerEmail === data.user.email)}
+      posts={posts.filter((post) => post.ownerId === user.id)}
       placeholder="You haven't posted anything yet."
     />
   );
 }
 
-export function Connections(data) {
+export function Connections() {
+  const { posts, connections } = useCampus();
   return (
     <PostList
-      {...data}
-      posts={data.posts.filter((post) => data.connections.includes(post.id))}
+      posts={posts.filter((post) => connections.includes(post.id))}
       placeholder="No connections yet."
     />
   );
 }
 
-export function SavedPosts(data) {
+export function SavedPosts() {
+  const { posts, savedPosts } = useCampus();
   return (
     <PostList
-      {...data}
-      posts={data.posts.filter((post) => data.savedPosts.includes(post.id))}
+      posts={posts.filter((post) => savedPosts.includes(post.id))}
       placeholder="Nothing saved yet."
     />
   );

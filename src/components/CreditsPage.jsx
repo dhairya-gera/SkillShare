@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useCampus } from "../context/CampusContext";
 import {
   CREDIT_TO_RUPEES,
   MIN_CASHOUT,
@@ -8,12 +9,14 @@ import {
 
 const UPI_PATTERN = /^[a-zA-Z0-9._-]{2,64}@[a-zA-Z]{2,32}$/;
 
-export default function CreditsPage({ credits, transactions, onCashout }) {
+export default function CreditsPage() {
+  const { credits, transactions, handleCashout } = useCampus();
   const [amount, setAmount] = useState("");
   const [upi, setUpi] = useState("");
   const [amountError, setAmountError] = useState("");
   const [upiError, setUpiError] = useState("");
   const [receipt, setReceipt] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const cashoutAmount = Number(amount);
 
@@ -29,7 +32,7 @@ export default function CreditsPage({ credits, transactions, onCashout }) {
     (value) => value < credits,
   );
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     let amountMessage = "";
@@ -61,7 +64,9 @@ export default function CreditsPage({ credits, transactions, onCashout }) {
       return;
     }
 
-    const result = onCashout(enteredAmount, enteredUpi);
+    setIsSubmitting(true);
+    const result = await handleCashout(enteredAmount, enteredUpi);
+    setIsSubmitting(false);
 
     if (!result.ok) {
       setAmountError(result.error);
@@ -121,8 +126,8 @@ export default function CreditsPage({ credits, transactions, onCashout }) {
             <div className="receipt" role="status">
               <strong>✅ Cash-out successful</strong>
               <p>
-                {receipt.credits} credits → {formatRupees(receipt.rupees)} sent to
-                your UPI ID.
+                {receipt.credits} credits → {formatRupees(receipt.rupees)} sent
+                to your UPI ID.
               </p>
               <small>Demo mode: no real money is transferred.</small>
             </div>
@@ -154,7 +159,7 @@ export default function CreditsPage({ credits, transactions, onCashout }) {
                   setReceipt(null);
                 }}
                 placeholder={`Min. ${MIN_CASHOUT}`}
-                disabled={!canCashOut}
+                disabled={!canCashOut || isSubmitting}
               />
 
               <div className="quick-amounts">
@@ -201,7 +206,7 @@ export default function CreditsPage({ credits, transactions, onCashout }) {
                   setReceipt(null);
                 }}
                 placeholder="yourname@okaxis"
-                disabled={!canCashOut}
+                disabled={!canCashOut || isSubmitting}
               />
 
               {upiError && (
@@ -215,7 +220,11 @@ export default function CreditsPage({ credits, transactions, onCashout }) {
               You will receive: <strong>{formatRupees(rupeePreview)}</strong>
             </p>
 
-            <button type="submit" className="btn" disabled={!canCashOut}>
+            <button
+              type="submit"
+              className="btn"
+              disabled={!canCashOut || isSubmitting}
+            >
               Cash out
             </button>
 
@@ -225,7 +234,10 @@ export default function CreditsPage({ credits, transactions, onCashout }) {
           </form>
         </section>
 
-        <section className="panel history-panel" aria-labelledby="history-title">
+        <section
+          className="panel history-panel"
+          aria-labelledby="history-title"
+        >
           <h2 id="history-title">Credit history</h2>
 
           {transactions.length === 0 ? (
@@ -236,18 +248,20 @@ export default function CreditsPage({ credits, transactions, onCashout }) {
                 <li key={item.id} className="history-item">
                   <div>
                     <strong>{item.note}</strong>
-                    <small>{new Date(item.date).toLocaleDateString("en-IN")}</small>
+                    <small>
+                      {new Date(item.date).toLocaleDateString("en-IN")}
+                    </small>
                   </div>
                   <span
                     className={
-                        item.type === "earned" || item.type === "refunded"
+                      item.type === "earned" || item.type === "refunded"
                         ? "history-amount plus"
                         : "history-amount minus"
                     }
                   >
-                      {item.type === "earned" || item.type === "refunded"
-                        ? "+"
-                        : "-"}
+                    {item.type === "earned" || item.type === "refunded"
+                      ? "+"
+                      : "-"}
                     {item.credits}
                   </span>
                 </li>

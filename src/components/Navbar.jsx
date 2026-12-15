@@ -1,17 +1,16 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 
-export default function Navbar({
-  credits,
-  theme,
-  onToggleTheme,
-  onOpenModal,
-  onLogout,
-}) {
+import { useAuth } from "../context/AuthContext";
+import { useCampus } from "../context/CampusContext";
+
+export default function Navbar({ onOpenModal }) {
+  const { credits } = useCampus();
+  const { handleLogout } = useAuth();
   const navigate = useNavigate();
 
-  function handleLogout() {
-    onLogout();
+  function logout() {
+    handleLogout();
     navigate("/login");
   }
 
@@ -19,7 +18,11 @@ export default function Navbar({
     <header className="nav">
       <div className="nav-left">
         <Link to="/" className="logo-box">
-          <img src="/skill-share-logo.png" alt="Skill Share logo" className="nav-logo" />
+          <img
+            src="/skill-share-logo.png"
+            alt="Skill Share logo"
+            className="nav-logo"
+          />
         </Link>
 
         <nav className="nav-links">
@@ -63,7 +66,7 @@ export default function Navbar({
       </div>
 
       <div className="nav-btns">
-        <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
+        <ThemeToggle />
 
         <span className="badge">💰 {credits} Credits</span>
 
@@ -71,7 +74,7 @@ export default function Navbar({
           + Post a Request
         </button>
 
-        <button className="btn-red" onClick={handleLogout}>
+        <button className="btn-red" onClick={logout}>
           Logout
         </button>
       </div>

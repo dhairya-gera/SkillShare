@@ -1,6 +1,9 @@
 import { NavLink, Outlet } from "react-router-dom";
 
-export default function ProfilePage({ user }) {
+import { useAuth } from "../context/AuthContext";
+
+export default function ProfilePage() {
+  const { user } = useAuth();
   const tabClass = ({ isActive }) => `sub-link ${isActive ? "active" : ""}`;
 
   return (

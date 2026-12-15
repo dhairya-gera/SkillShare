@@ -1,5 +1,8 @@
 import { Navigate, Outlet } from "react-router-dom";
 
-export default function ProtectedRoute({ isLoggedIn }) {
-  return isLoggedIn ? <Outlet /> : <Navigate to="/login" replace />;
+import { useAuth } from "../context/AuthContext";
+
+export default function ProtectedRoute() {
+  const { user } = useAuth();
+  return user ? <Outlet /> : <Navigate to="/login" replace />;
 }
